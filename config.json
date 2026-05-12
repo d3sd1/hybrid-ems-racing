@@ -1,0 +1,185 @@
+{
+    "experiment_name": "hybrid_ems_optimization_full",
+    "paper_slug": "hybrid-ems-racing",
+    "description": "Full experiment suite: simulator + optimization + evaluation + figures",
+
+    "random_seeds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                     11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+                     21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+
+    "datasets": {
+        "battery": {
+            "path": "data/Battery_dataset.csv",
+            "description": "680 Li-ion aging cycles, 3 batteries (B5,B6,B7)",
+            "train_split": 0.7,
+            "val_split": 0.15,
+            "test_split": 0.15,
+            "split_method": "temporal"
+        },
+        "telemetry": {
+            "path": "data/WarmUp.csv",
+            "separator": ";",
+            "description": "Racing motorcycle electric telemetry: speed, voltage, current, SOC, temperature"
+        }
+    },
+
+    "motorcycle": {
+        "mass_total_kg": 215,
+        "mass_rider_kg": 70,
+        "wheelbase_m": 1.40,
+        "cg_height_m": 0.58,
+        "cg_height_baseline_m": 0.52,
+        "frontal_area_m2": 0.55,
+        "cd": 0.65,
+        "cl": 0.12,
+        "wheel_radius_m": 0.31,
+        "gear_ratio": 2.47,
+        "chain_efficiency": 0.97,
+        "rolling_resistance_coeff": 0.015,
+        "tire_mu_max": 1.2,
+        "pitch_inertia_increase_pct": 14
+    },
+
+    "powertrain": {
+        "ice": {
+            "displacement_cc": 998,
+            "max_power_kw": 130,
+            "max_torque_nm": 112,
+            "max_rpm": 14000,
+            "idle_rpm": 1200,
+            "bsfc_min_g_kwh": 155,
+            "thermal_mass_j_k": 8000,
+            "coolant_temp_max_c": 105
+        },
+        "electric_motor": {
+            "type": "PMSM",
+            "max_power_kw": 60,
+            "max_torque_nm": 95,
+            "max_rpm": 10000,
+            "mass_kg": 12,
+            "efficiency_peak": 0.95,
+            "thermal_mass_j_k": 3500,
+            "temp_max_c": 120
+        },
+        "battery": {
+            "chemistry": "NMC811",
+            "capacity_kwh": 2.5,
+            "nominal_voltage_v": 120,
+            "capacity_ah": 20.83,
+            "soc_min": 0.2,
+            "soc_max": 0.9,
+            "internal_resistance_ohm": 0.05,
+            "thermal_mass_j_k": 5000,
+            "temp_max_c": 55,
+            "sei_z_exponent": 0.55,
+            "sei_activation_energy_j_mol": 35000,
+            "mass_kg": 18
+        }
+    },
+
+    "circuits": {
+        "MotorLand Aragon": {
+            "length_m": 5078,
+            "n_corners": 17,
+            "elevation_change_m": 48,
+            "max_straight_m": 968,
+            "target_baseline_s": 107.234
+        },
+        "Ciudad del Motor": {
+            "length_m": 1750,
+            "n_corners": 9,
+            "elevation_change_m": 12,
+            "max_straight_m": 320,
+            "target_baseline_s": 42.445
+        },
+        "Ricardo Tormo": {
+            "length_m": 4005,
+            "n_corners": 14,
+            "elevation_change_m": 25,
+            "max_straight_m": 876,
+            "target_baseline_s": 89.156
+        },
+        "Circuito Navarra": {
+            "length_m": 3933,
+            "n_corners": 15,
+            "elevation_change_m": 30,
+            "max_straight_m": 750,
+            "target_baseline_s": 86.876
+        }
+    },
+
+    "optimization": {
+        "n_dimensions": 47,
+        "nsga2": {
+            "pop_size": 50,
+            "n_gen": 50,
+            "crossover_eta": 20,
+            "mutation_eta": 20,
+            "crossover_prob": 0.9,
+            "mutation_prob_per_var": 0.05
+        },
+        "bayesian": {
+            "n_dims_reduced": 12,
+            "n_calls": 20,
+            "kernel": "matern_52",
+            "acq_func": "EI",
+            "n_initial_points": 8
+        },
+        "sac": {
+            "total_timesteps": 15000,
+            "learning_rate": 3e-4,
+            "buffer_size": 100000,
+            "batch_size": 256,
+            "gamma": 0.99,
+            "tau": 0.005,
+            "ent_coef": "auto",
+            "hidden_sizes": [256, 256],
+            "constraint_penalties": {
+                "soc": 100,
+                "lean_angle": 50,
+                "wheelie": 200
+            }
+        },
+        "dp": {
+            "soc_resolution": 0.01,
+            "soc_range": [0.2, 0.9],
+            "n_soc_states": 71,
+            "temp_resolution_c": 1,
+            "bellman_residual_threshold": 1e-6
+        }
+    },
+
+    "evaluation": {
+        "n_runs": 30,
+        "metrics": ["lap_time_s", "fuel_consumption_l100km", "soc_rmse_pct",
+                     "soh_rmse_pct", "gap_to_dp_pct", "fuel_savings_pct",
+                     "hypervolume", "wheelie_incidents", "weave_damping_min",
+                     "stability_violations"],
+        "configurations": ["rule_based", "nsga2_only", "nsga2_bo", "sac_only", "full_hybrid"],
+        "confidence_level": 0.95
+    },
+
+    "figure_style": {
+        "font_family": "serif",
+        "font_size": 10,
+        "axes_label_size": 11,
+        "tick_label_size": 9,
+        "legend_size": 9,
+        "title_size": 12,
+        "line_width": 1.5,
+        "marker_size": 6,
+        "dpi": 300,
+        "figure_format": "pdf",
+        "colorblind_palette": {
+            "blue": "#0072B2",
+            "orange": "#E69F00",
+            "green": "#009E73",
+            "red": "#D55E00",
+            "purple": "#CC79A7",
+            "cyan": "#56B4E9",
+            "yellow": "#F0E442",
+            "black": "#000000",
+            "gray": "#999999"
+        }
+    }
+}
